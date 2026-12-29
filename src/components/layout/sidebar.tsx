@@ -14,7 +14,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1 pr-2 font-title">
+    <nav className="flex font-title sm:flex-col sm:gap-1 sm:pr-2">
       {links.map(({ href, label, icon: Icon }) => {
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
@@ -24,7 +24,7 @@ export function Sidebar() {
             href={href}
             prefetch={false}
             aria-current={isActive ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-r-xl border-l-6 py-3.5 px-5 text-lg transition-colors ${
+            className={`flex flex-1 flex-col items-center gap-1 border-t-3 py-2 text-xs transition-colors sm:flex-row sm:gap-3 sm:rounded-r-xl sm:border-t-0 sm:border-l-6 sm:px-5 sm:py-3.5 sm:text-lg ${
               isActive
                 ? "border-accent bg-accent/30 font-bold text-white"
                 : "border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
