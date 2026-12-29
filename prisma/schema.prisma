@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,75 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum ItemType {
+  RAW
+  INGOT
+  PRODUCT
+}
+
+enum Direction {
+  INPUT
+  OUTPUT
+}
+
+// Données du jeu
+
+model Item {
+  id       String       @id // id du jeu, ex. "Desc_ModularFrame_C"
+  name     String
+  imageUrl String?
+  type     ItemType
+  recipes  RecipeItem[]
+}
+
+model Recipe {
+  id              String           @id // id du jeu, ex. "Recipe_ModularFrame_C"
+  name            String
+  items           RecipeItem[]
+  productionLines ProductionLine[]
+}
+
+model RecipeItem {
+  recipeId  String
+  itemId    String
+  direction Direction
+  quantity  Float
+  isPrimary Boolean   @default(false) // la sortie visée par ProductionLine.quantity
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  item   Item   @relation(fields: [itemId], references: [id])
+
+  @@id([recipeId, itemId, direction])
+  @@index([itemId])
+}
+
+// Données des joueurs
+
+model User {
+  id       String @id @default(cuid())
+  name     String @unique
+  password String
+}
+
+model Factory {
+  id              String           @id @default(cuid())
+  name            String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  productionLines ProductionLine[]
+}
+
+model ProductionLine {
+  id        String @id @default(cuid())
+  factoryId String
+  recipeId  String
+  quantity  Float
+
+  factory Factory @relation(fields: [factoryId], references: [id], onDelete: Cascade)
+  recipe  Recipe  @relation(fields: [recipeId], references: [id])
+
+  @@unique([factoryId, recipeId])
+  @@index([recipeId])
 }

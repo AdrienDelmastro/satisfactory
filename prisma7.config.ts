@@ -7,8 +7,11 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     url: process.env["DATABASE_URL"],
+    // Base vide séparée, utilisée seulement par `prisma migrate dev`.
+    shadowDatabaseUrl: process.env["SHADOW_DATABASE_URL"],
   },
 });
