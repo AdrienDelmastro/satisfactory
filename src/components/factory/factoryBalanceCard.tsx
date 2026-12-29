@@ -3,7 +3,6 @@ import { MdSignalCellularAlt } from "react-icons/md";
 import { type ItemBalance, computeBalance } from "@/lib/balance";
 import type { FactoryWithDetails } from "@/lib/get-factory";
 
-// Ce que l'usine produit, puis ce qui doit venir d'ailleurs.
 export function FactoryBalance({ factory }: { factory: FactoryWithDetails }) {
   const balance = computeBalance(factory.productionLines);
 
@@ -28,7 +27,6 @@ function FactoryBalanceCard({
   title: string;
   items: ItemBalance[];
 }) {
-  // Les plus gros manques en premier.
   const rows = items.toSorted(
     (a, b) => a.net - b.net || a.name.localeCompare(b.name, "fr"),
   );

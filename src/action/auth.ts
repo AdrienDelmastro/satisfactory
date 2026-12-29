@@ -41,7 +41,6 @@ export async function register(_error: string | null, formData: FormData) {
     });
     userId = user.id;
   } catch (error) {
-    // P2002 : valeur unique déjà utilisée
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"

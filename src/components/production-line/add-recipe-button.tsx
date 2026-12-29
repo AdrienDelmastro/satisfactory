@@ -6,7 +6,6 @@ import { MdAdd } from "react-icons/md";
 import { addProductionLine } from "@/action/production-line";
 import type { RecipeOption } from "@/lib/get-recipes";
 
-// Pour que "beton" trouve "Béton".
 function normalize(text: string) {
   return text
     .normalize("NFD")
@@ -30,14 +29,12 @@ export function AddRecipeButton({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Chaque mot doit être dans le nom, peu importe l'ordre.
   const words = normalize(search).split(/\s+/);
   const results = recipes.filter(({ name }) => {
     const normalizedName = normalize(name);
     return words.every((word) => normalizedName.includes(word));
   });
 
-  // Au survol du bouton, pour que les images soient là quand la modale s'ouvre.
   function preloadImages() {
     const urls = new Set(recipes.map(({ imageUrl }) => imageUrl));
     for (const url of urls) {
@@ -67,7 +64,6 @@ export function AddRecipeButton({
     });
   }
 
-  // Appelé aussi quand on ferme avec Échap.
   function handleClose() {
     setIsOpen(false);
     setSearch("");

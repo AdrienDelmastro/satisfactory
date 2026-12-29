@@ -30,7 +30,6 @@ export function BalanceCard({
   );
 }
 
-// "surplus" : produit > consommé. "deficit" : équilibre ou manque.
 async function BalanceRows({ kind }: { kind: BalanceKind }) {
   const rows = (await getProductionBalance())
     .filter(({ net }) => (kind === "surplus" ? net > 0 : net <= 0))

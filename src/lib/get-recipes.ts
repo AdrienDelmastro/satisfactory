@@ -6,11 +6,10 @@ export type RecipeOption = {
   id: string;
   name: string;
   machineName: string;
-  imageUrl: string | null; // image de l'objet principal produit
-  rate: number; // ce qu'une machine à 100 % en produit par minute
+  imageUrl: string | null;
+  rate: number;
 };
 
-// Toutes les recettes du jeu, celles de base avant les alternatives.
 export async function getRecipes(): Promise<RecipeOption[]> {
   "use cache";
   cacheLife("max");

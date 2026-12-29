@@ -12,11 +12,10 @@ type ProductionLine = {
   recipeName: string;
   machineName: string;
   imageUrl: string | null;
-  power: number; // MW d'une machine à 100 %
+  power: number;
   machineGroups: { count: number; clockSpeed: number }[];
 };
 
-// Du texte et pas des nombres, pour pouvoir vider un champ pendant la saisie.
 type GroupInput = { key: number; count: string; clockSpeed: string };
 
 const inputClass =
@@ -48,7 +47,6 @@ export function EditProductionLineButton({ line }: { line: ProductionLine }) {
     };
   }
 
-  // On repart des valeurs enregistrées à chaque ouverture.
   function open() {
     setQuantity(String(line.quantity));
     setGroups(line.machineGroups.map(toInput));

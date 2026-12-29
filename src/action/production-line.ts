@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
+import { notifyChange } from "@/lib/events";
 import { MAX_CLOCK_SPEED, MIN_CLOCK_SPEED } from "@/lib/power";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -12,20 +14,18 @@ const MAX_GROUPS = 50;
 
 const QUANTITY_ERROR = "La quantité doit être un nombre supérieur à 0";
 
-// Les types ne protègent pas ici : le navigateur peut envoyer n'importe quoi.
 function isValidQuantity(quantity: unknown) {
   return (
     typeof quantity === "number" && quantity > 0 && quantity <= MAX_QUANTITY
   );
 }
 
-// Refait les pages qui affichent la production de cette usine.
 function revalidateFactory(factoryId: number) {
   revalidatePath("/");
   revalidatePath(`/usines/${factoryId}`);
+  after(notifyChange);
 }
 
-// Ajoute une recette à une usine. Renvoie un message d'erreur, ou null si c'est bon.
 export async function addProductionLine(
   factoryId: number,
   recipeId: string,
@@ -44,9 +44,7 @@ export async function addProductionLine(
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      // P2002 : valeur unique déjà utilisée
       if (error.code === "P2002") return "Cette recette est déjà dans l'usine";
-      // P2003 : l'usine ou la recette n'existe plus
       if (error.code === "P2003") return "Usine ou recette introuvable";
     }
     throw error;
@@ -56,7 +54,6 @@ export async function addProductionLine(
   return null;
 }
 
-// Change la quantité voulue et remplace toutes les machines de la ligne.
 export async function updateProductionLine(
   id: string,
   quantity: number,
@@ -85,7 +82,6 @@ export async function updateProductionLine(
 
   let factoryId: number;
   try {
-    // Un seul update : Prisma fait tout dans une transaction, ou rien.
     const line = await prisma.productionLine.update({
       where: { id },
       data: {
@@ -102,7 +98,6 @@ export async function updateProductionLine(
     });
     factoryId = line.factoryId;
   } catch (error) {
-    // P2025 : la ligne n'existe plus
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2025"
@@ -116,7 +111,6 @@ export async function updateProductionLine(
   return null;
 }
 
-// Retire la recette de l'usine, avec ses machines.
 export async function deleteProductionLine(id: string) {
   await requireUser();
   if (typeof id !== "string") return "Recette invalide";
@@ -125,9 +119,8 @@ export async function deleteProductionLine(id: string) {
     where: { id },
     select: { factoryId: true },
   });
-  if (!line) return null; // déjà retirée par quelqu'un
+  if (!line) return null;
 
-  // deleteMany : pas d'erreur si elle vient juste d'être retirée.
   await prisma.productionLine.deleteMany({ where: { id } });
 
   revalidateFactory(line.factoryId);

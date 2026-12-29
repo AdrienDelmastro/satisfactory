@@ -10,5 +10,4 @@ function createPrismaClient() {
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-// Réutilise le même client entre les rechargements à chaud en développement.
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

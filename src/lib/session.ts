@@ -47,14 +47,12 @@ export async function getSessionUserId() {
   }
 }
 
-// L'utilisateur connecté, ou null. Relu en base : un compte supprimé perd l'accès.
 export async function getCurrentUser() {
   const id = await getSessionUserId();
   if (!id) return null;
   return prisma.user.findUnique({ where: { id }, omit: { password: true } });
 }
 
-// À appeler au début de chaque page et Server Action protégée.
 export async function requireUser() {
   await io();
   const user = await getCurrentUser();

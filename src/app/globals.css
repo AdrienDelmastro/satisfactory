@@ -29,7 +29,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Scrollbars : Chrome, Edge et Safari */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -39,12 +38,10 @@ body {
   background: transparent;
 }
 
-/* La page : sans fond, la barre serait blanche sur blanc en thème clair. */
 html::-webkit-scrollbar-track {
   background: var(--color-primary-dark);
 }
 
-/* La bordure transparente laisse un espace autour de la barre. */
 ::-webkit-scrollbar-thumb {
   min-height: 40px;
   border: 2px solid transparent;
@@ -56,7 +53,6 @@ html::-webkit-scrollbar-track {
   background-color: var(--color-accent);
 }
 
-/* Firefox ne connaît pas ::-webkit-scrollbar */
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;

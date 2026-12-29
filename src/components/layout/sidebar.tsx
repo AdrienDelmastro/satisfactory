@@ -22,8 +22,9 @@ export function Sidebar() {
           <Link
             key={href}
             href={href}
+            prefetch={false}
             aria-current={isActive ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-r-xl border-l-6 py-3.5 pl-5 text-lg transition-colors ${
+            className={`flex items-center gap-3 rounded-r-xl border-l-6 py-3.5 px-5 text-lg transition-colors ${
               isActive
                 ? "border-accent bg-accent/30 font-bold text-white"
                 : "border-transparent text-slate-300 hover:bg-white/5 hover:text-white"

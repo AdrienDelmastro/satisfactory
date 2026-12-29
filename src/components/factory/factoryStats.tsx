@@ -4,7 +4,6 @@ import { StatCard } from "@/components/shared/stat-card";
 import type { FactoryWithDetails } from "@/lib/get-factory";
 import { getGroupPower } from "@/lib/power";
 
-// Les mêmes chiffres que l'accueil, mais pour une seule usine.
 export function FactoryStats({ factory }: { factory: FactoryWithDetails }) {
   const producedIds = new Set<string>();
   let machineCount = 0;

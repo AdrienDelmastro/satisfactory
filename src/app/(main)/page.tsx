@@ -11,8 +11,6 @@ import { StatCard } from "@/components/shared/stat-card";
 import { getGroupPower } from "@/lib/power";
 import { prisma } from "@/lib/prisma";
 
-// Seules les usines en fonctionnement comptent sur cette page.
-// Page statique : refaite quand une action appelle revalidatePath("/").
 export default async function Home() {
   "use cache";
   cacheLife("max");

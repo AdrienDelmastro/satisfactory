@@ -16,6 +16,7 @@ export function FactoryCard({ factory }: { factory: Factory }) {
   return (
     <Link
       href={`/usines/${factory.id}`}
+      prefetch={false}
       className="flex flex-col overflow-hidden rounded-2xl border-2 border-white/15 bg-linear-to-b from-white/6 to-white/3 font-title transition-colors hover:border-accent"
     >
       <div className="relative h-32 border-b border-white/15">

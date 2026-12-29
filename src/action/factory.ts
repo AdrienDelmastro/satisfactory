@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { FactoryStatus } from "@/generated/prisma/enums";
+import { notifyChange } from "@/lib/events";
 import { FACTORY_DESCRIPTION_MAX, FACTORY_NAME_MAX } from "@/lib/factory";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -39,6 +41,7 @@ export async function createFactory(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/usines");
   revalidatePath(`/usines/${id}`);
+  after(notifyChange);
   return null;
 }
 
@@ -53,6 +56,7 @@ export async function updateFactoryStatus(id: number, status: FactoryStatus) {
   revalidatePath("/");
   revalidatePath("/usines");
   revalidatePath(`/usines/${id}`);
+  after(notifyChange);
 }
 
 export async function deleteFactory(id: number) {
@@ -64,5 +68,6 @@ export async function deleteFactory(id: number) {
   revalidatePath("/");
   revalidatePath("/usines");
   revalidatePath(`/usines/${id}`);
+  after(notifyChange);
   redirect("/usines");
 }
