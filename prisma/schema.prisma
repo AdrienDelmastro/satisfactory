@@ -28,11 +28,25 @@ model Item {
   recipes  RecipeItem[]
 }
 
+model Machine {
+  id       String   @id // id du jeu, ex. "Build_AssemblerMk1_C"
+  name     String
+  imageUrl String?
+  recipes  Recipe[]
+}
+
 model Recipe {
   id              String           @id // id du jeu, ex. "Recipe_ModularFrame_C"
   name            String
+  isAlternate     Boolean          @default(false)
+  machineId       String
+  power           Float // MW consommés par une machine à 100 %
   items           RecipeItem[]
   productionLines ProductionLine[]
+
+  machine Machine @relation(fields: [machineId], references: [id])
+
+  @@index([machineId])
 }
 
 model RecipeItem {
@@ -52,28 +66,56 @@ model RecipeItem {
 // Données des joueurs
 
 model User {
-  id       String @id @default(cuid())
-  name     String @unique
-  password String
+  id               String    @id @default(cuid())
+  name             String    @unique
+  password         String
+  managedFactories Factory[]
+}
+
+enum FactoryStatus {
+  UNDER_CONSTRUCTION
+  RUNNING
+  MAINTENANCE
 }
 
 model Factory {
-  id              String           @id @default(cuid())
+  id              Int              @id @default(autoincrement())
   name            String
+  description     String?
+  status          FactoryStatus    @default(UNDER_CONSTRUCTION)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
+  managerId       String?
   productionLines ProductionLine[]
+
+  manager User? @relation(fields: [managerId], references: [id], onDelete: SetNull)
+
+  @@index([managerId])
 }
 
 model ProductionLine {
   id        String @id @default(cuid())
-  factoryId String
+  factoryId Int
   recipeId  String
   quantity  Float
 
   factory Factory @relation(fields: [factoryId], references: [id], onDelete: Cascade)
   recipe  Recipe  @relation(fields: [recipeId], references: [id])
 
+  machineGroups MachineGroup[]
+
   @@unique([factoryId, recipeId])
   @@index([recipeId])
+}
+
+// Les machines posées pour une ligne, ex. 2 à 100 % et 1 à 250 %
+model MachineGroup {
+  id               String @id @default(cuid())
+  productionLineId String
+  count            Int    @default(1)
+  clockSpeed       Float  @default(100) // en %, overclock au-dessus de 100
+
+  productionLine ProductionLine @relation(fields: [productionLineId], references: [id], onDelete: Cascade)
+
+  @@index([productionLineId])
 }

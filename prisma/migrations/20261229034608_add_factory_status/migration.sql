@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "FactoryStatus" AS ENUM ('UNDER_CONSTRUCTION', 'RUNNING', 'MAINTENANCE');
+
+-- AlterTable
+ALTER TABLE "Factory" ADD COLUMN     "status" "FactoryStatus" NOT NULL DEFAULT 'UNDER_CONSTRUCTION';

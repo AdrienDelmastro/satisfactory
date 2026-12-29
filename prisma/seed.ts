@@ -1,4 +1,4 @@
-// Remplit Item, Recipe et RecipeItem depuis src/data/game.json.
+// Remplit Item, Machine, Recipe et RecipeItem depuis src/data/game.json.
 // Usage : npx prisma db seed
 // Relançable sans risque : les usines et leurs lignes de production ne sont pas modifiées.
 import "dotenv/config";
@@ -15,7 +15,16 @@ type GameData = {
     string,
     { name: string; imageUrl: string; kind: "raw" | "ingot" | "product" }
   >;
-  recipes: { id: string; name: string; inputs: Flow[]; outputs: Flow[] }[];
+  machines: Record<string, { name: string; imageUrl: string }>;
+  recipes: {
+    id: string;
+    name: string;
+    alternate: boolean;
+    machine: string;
+    power: number;
+    inputs: Flow[];
+    outputs: Flow[];
+  }[];
 };
 
 const ITEM_TYPES = {
@@ -35,7 +44,19 @@ const items = Object.entries(game.items).map(([id, item]) => ({
   type: ITEM_TYPES[item.kind],
 }));
 
-const recipes = game.recipes.map(({ id, name }) => ({ id, name }));
+const machines = Object.entries(game.machines).map(([id, machine]) => ({
+  id,
+  name: machine.name,
+  imageUrl: machine.imageUrl,
+}));
+
+const recipes = game.recipes.map((recipe) => ({
+  id: recipe.id,
+  name: recipe.name,
+  isAlternate: recipe.alternate,
+  machineId: recipe.machine,
+  power: recipe.power,
+}));
 const recipeIds = recipes.map(({ id }) => id);
 
 const recipeItems = game.recipes.flatMap((recipe) => [
@@ -74,13 +95,27 @@ async function main() {
         }
       }
 
+      for (const { id, ...data } of machines) {
+        await tx.machine.upsert({
+          where: { id },
+          create: { id, ...data },
+          update: data,
+        });
+      }
+
       await tx.recipe.createMany({ data: recipes, skipDuplicates: true });
-      const existingNames = new Map(
-        (await tx.recipe.findMany()).map(({ id, name }) => [id, name]),
+      const existingRecipes = new Map(
+        (await tx.recipe.findMany()).map((recipe) => [recipe.id, recipe]),
       );
-      for (const { id, name } of recipes) {
-        if (existingNames.get(id) !== name) {
-          await tx.recipe.update({ where: { id }, data: { name } });
+      for (const { id, ...data } of recipes) {
+        const existing = existingRecipes.get(id);
+        if (
+          existing?.name !== data.name ||
+          existing.isAlternate !== data.isAlternate ||
+          existing.machineId !== data.machineId ||
+          existing.power !== data.power
+        ) {
+          await tx.recipe.update({ where: { id }, data });
         }
       }
 
@@ -101,7 +136,7 @@ async function main() {
 
   console.log(
     `Satisfactory ${game.gameVersion} : ${items.length} objets, ` +
-      `${recipes.length} recettes, ${recipeItems.length} associations.`,
+      `${machines.length} machines, ${recipes.length} recettes, ${recipeItems.length} associations.`,
   );
 }
 

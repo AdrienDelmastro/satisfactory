@@ -1,5 +1,5 @@
 // Régénère src/data/game.json (recettes, objets, machines) avec les noms français du jeu,
-// et télécharge les images des objets dans public/icons.
+// et télécharge les images des objets et des machines dans public/icons.
 // Usage : npm run update-game-data
 // Source : données extraites de Satisfactory par https://github.com/Albis0/ficsit_planner
 import { mkdir, writeFile } from "node:fs/promises";
@@ -75,12 +75,16 @@ const machines = {};
 for (const id of [...usedMachines].sort()) {
   const machine = game.machines[id];
   if (!machine) throw new Error(`Machine inconnue : ${id}`);
-  machines[id] = { name: translate(machine.name), powerExp: machine.powerExp };
+  machines[id] = {
+    name: translate(machine.name),
+    imageUrl: `/icons/${id}.webp`,
+    powerExp: machine.powerExp,
+  };
 }
 
 // Images d'abord : si un téléchargement échoue, game.json n'est pas modifié.
 await mkdir(ICONS_DIR, { recursive: true });
-const pending = Object.keys(items);
+const pending = [...Object.keys(items), ...Object.keys(machines)];
 await Promise.all(
   Array.from({ length: 8 }, async () => {
     while (pending.length) await downloadIcon(pending.pop());
@@ -95,7 +99,7 @@ await writeFile(
 
 console.log(
   `Satisfactory ${meta.gameVersion} : ${recipes.length} recettes, ` +
-    `${usedItems.size} objets avec image, ${usedMachines.size} machines.`,
+    `${usedItems.size} objets, ${usedMachines.size} machines.`,
 );
 if (untranslated.size) {
   console.log("Sans traduction :", [...untranslated].join(", "));
